@@ -1,0 +1,34 @@
+# Reconstruction parameters for `reco_mp2rage`
+#
+#   reco_mp2rage INPUT OUTPUT --sub sub-01 --config reco_mp2rage.toml
+#   reco_mp2rage --gui --config reco_mp2rage.toml     # initial values of the interface
+#
+# Every key is optional: a missing key keeps the default value shown here.
+# Command-line options (e.g. --lambda 20) override the values of this file.
+# The parameters actually used are written in OUTPUT/<sub>/MP2RAGE.json.
+
+# Average the repetitions (NR) before computing the MP2RAGE/T1 maps.
+# false: one image/T1 map per repetition.
+mean_NR = true
+
+# Correct T1 for the excitation slab profile (simulated from the RF pulse).
+slab_correction = false
+
+[cs]
+# Compressed-sensing reconstruction (wavelet db2 + L1 regularization),
+# for acquisitions undersampled with PVM_EncCSUndersampling < 100.
+enabled = false
+
+# L1 regularization weight λ. Absolute value: it depends on the data scaling,
+# tune it on your data (or use normalize_reg = "measurement").
+lambda = 100.0
+
+# Number of solver iterations.
+iterations = 30
+
+# Solver: "fista" or "admm".
+solver = "fista"
+
+# Scaling of λ: "none" (λ used as is) or "measurement" (λ scaled with the
+# norm of the measured data, more transferable between acquisitions).
+normalize_reg = "none"

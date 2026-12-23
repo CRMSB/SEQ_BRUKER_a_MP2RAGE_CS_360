@@ -15,4 +15,6 @@ include("bruker_sequence.jl")
 include("reconstruction.jl")
 include("slab_correction.jl")
 include("BIDS.jl")
+include("cli.jl") # `reco_mp2rage` app entry point (submodule CLI)
+include("gui.jl") # browser interface (submodule GUI), `reco_mp2rage --gui`
 end
