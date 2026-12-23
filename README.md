@@ -17,8 +17,6 @@ The reconstruction is performed using MRIReco.jl
 
 More information and examples are available in the article [![][paper-img]][paper-url] and in the  [![][docs-img]][docs-url]
 
-![](./docs/src/img/fig_explain.png)
-
 ## How to give credit
 
 If you use this package please acknowledge us by citing : https://doi.org/10.1002/mrm.27438
@@ -149,6 +147,54 @@ subject_name = "sub_01"
 dir_path = "" # directory path where the files will be create
 write_bids_MP2RAGE(d,subject_name,dir_path)
 ```
+
+## Command-line app `reco_mp2rage` (Julia ≥ 1.12)
+
+The same reconstruction + qBIDS export can be installed as a terminal command, without writing any Julia code.
+
+**Installation** (once)
+```
+julia> ]app add https://github.com/CRMSB/SEQ_BRUKER_a_MP2RAGE_CS_360
+```
+then add `~/.julia/bin` to your `PATH` (e.g. `echo 'export PATH="$HOME/.julia/bin:$PATH"' >> ~/.zshrc`). Update with `]app update`, remove with `]app rm SEQ_BRUKER_a_MP2RAGE_CS_360`.
+
+**Usage**
+```bash
+reco_mp2rage INPUT OUTPUT --sub sub-01     # INPUT: Bruker scan folder (acqp, method, rawdata.job0)
+reco_mp2rage --gui                          # or no argument: interface in the web browser
+```
+
+![Graphical interface of reco_mp2rage](./docs/src/img/gui.png)
+
+The interface opens in the folder where `reco_mp2rage --gui` is launched (launched from a scan folder, that scan is selected).
+
+| Option | Effect |
+|---|---|
+| `-s`, `--sub NAME` | subject name (BIDS convention `sub-XX`), results in `OUTPUT/NAME/` |
+| `--no-mean-nr` | keep each repetition instead of averaging them |
+| `--slab-correction` | correct T1 for the excitation slab profile |
+| `--gui` | open the browser interface: Bruker scan browser, parameters, run, and viewer of the T1/UNI maps (the options above set its initial values) |
+| `-c`, `--config FILE` | reconstruction parameters from a TOML file (command-line options override it) |
+| `--cs` | compressed-sensing reconstruction (wavelet db2 + L1) for undersampled acquisitions |
+| `--lambda X` | L1 regularization weight λ (default 100, absolute value: depends on the data scaling, tune it) |
+| `--iterations N` | solver iterations (default 30) |
+| `--solver NAME` | `fista` (default) or `admm` |
+| `--normalize-reg MODE` | `none` (default) or `measurement`: scale λ with the norm of the measured data |
+
+A commented template with the default values is available in [`examples/reco_mp2rage.toml`](examples/reco_mp2rage.toml). Example of parameter file (all keys optional):
+```toml
+mean_NR = true
+slab_correction = false
+[cs]
+enabled = true
+lambda = 100.0
+iterations = 30
+solver = "fista"
+normalize_reg = "none"
+```
+The parameters used are stored in `OUTPUT/NAME/MP2RAGE.json` (`ReconstructionParameters`).
+
+All CPU threads are used by default (`--threads=auto`); Julia options go before `--`, e.g. `reco_mp2rage --threads=2 -- INPUT OUTPUT --sub sub-01`. Exit codes: 0 success, 1 reconstruction failure, 2 invalid arguments. Loading the packages takes ~20–30 s at each call (plus a few minutes of precompilation after installation or update).
 
 
 [docs-img]: https://img.shields.io/badge/docs-latest%20release-blue.svg
